@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة التحكم — عجلة الحظ بريزما</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family:'Tajawal',sans-serif; background:#060e1a; color:#e0e8f0;
+      min-height:100vh; direction:rtl;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #0a1628 0%, #0d1f3c 100%);
+      border-bottom: 1px solid rgba(0,199,183,0.15);
+      padding: 20px 30px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 16px;
+    }
+    .header-right { display:flex; align-items:center; gap:16px; }
+    .logo-area { display:flex; align-items:center; gap:12px; }
+    .logo-icon {
+      width:44px; height:44px; border-radius:12px;
+      background:linear-gradient(135deg, #00C7B7, #009E91);
+      display:flex; align-items:center; justify-content:center;
+      font-size:22px; font-weight:900; color:#0a1628;
+    }
+    .logo-text h1 { font-size:20px; font-weight:800; color:#fff; line-height:1.2; }
+    .logo-text p { font-size:12px; color:#00C7B7; font-weight:500; }
+    .header-left { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+
+    /* Setup Banner */
+    .setup-banner {
+      background: linear-gradient(135deg, rgba(255,170,0,0.1), rgba(255,100,0,0.05));
+      border: 1px solid rgba(255,170,0,0.3);
+      border-radius: 16px;
+      padding: 24px 30px;
+      margin: 20px 30px;
+      display: flex; align-items: flex-start; gap: 16px;
+    }
+    .setup-banner.hidden { display:none; }
+    .setup-banner .icon { font-size:28px; flex-shrink:0; }
+    .setup-banner .text h3 { color:#ffaa00; font-size:16px; margin-bottom:6px; }
+    .setup-banner .text p { color:#c0a060; font-size:14px; line-height:1.7; }
+    .setup-banner input {
+      background: rgba(0,0,0,0.3); border:1px solid rgba(255,170,0,0.3);
+      color:#fff; padding:10px 16px; border-radius:10px; width:100%;
+      max-width:500px; font-family:'Tajawal',sans-serif; font-size:14px;
+      margin-top:10px; direction:ltr; text-align:left;
+    }
+    .setup-banner input:focus { outline:none; border-color:#00C7B7; }
+    .setup-banner .btn-row { display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; }
+    .setup-banner button {
+      padding:8px 20px; border-radius:10px; font-family:'Tajawal',sans-serif;
+      font-weight:700; font-size:14px; cursor:pointer; border:none; transition:all 0.3s;
+    }
+    .btn-save { background:#00C7B7; color:#0a1628; }
+    .btn-save:hover { background:#00e0ce; }
+    .btn-dismiss { background:rgba(255,255,255,0.08); color:#aaa; border:1px solid rgba(255,255,255,0.1) !important; }
+
+    /* Stats Row */
+    .stats-row {
+      display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));
+      gap:16px; padding:20px 30px;
+    }
+    .stat-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius:16px; padding:20px 24px;
+      transition: border-color 0.3s;
+    }
+    .stat-card:hover { border-color:rgba(0,199,183,0.3); }
+    .stat-card .num {
+      font-size:32px; font-weight:900; color:#fff;
+      background:linear-gradient(135deg, #00C7B7, #00E5D0);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    }
+    .stat-card .label { font-size:13px; color:#7a8fa6; margin-top:4px; }
+
+    /* Controls */
+    .controls {
+      padding:0 30px 16px; display:flex; gap:12px; flex-wrap:wrap; align-items:center;
+    }
+    .search-box {
+      flex:1; min-width:200px; max-width:400px;
+      background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1);
+      border-radius:12px; padding:10px 16px; color:#fff;
+      font-family:'Tajawal',sans-serif; font-size:14px;
+    }
+    .search-box:focus { outline:none; border-color:#00C7B7; }
+    .search-box::placeholder { color:#5a6a7a; }
+
+    .btn {
+      padding:10px 20px; border-radius:12px; font-family:'Tajawal',sans-serif;
+      font-weight:700; font-size:14px; cursor:pointer; border:none;
+      transition:all 0.3s; display:flex; align-items:center; gap:6px;
+    }
+    .btn-primary { background:#00C7B7; color:#0a1628; }
+    .btn-primary:hover { background:#00e0ce; transform:translateY(-1px); }
+    .btn-secondary { background:rgba(255,255,255,0.06); color:#aab; border:1px solid rgba(255,255,255,0.1); }
+    .btn-secondary:hover { background:rgba(255,255,255,0.1); }
+    .btn-danger { background:rgba(255,60,60,0.15); color:#ff6b6b; border:1px solid rgba(255,60,60,0.2); }
+
+    .filter-select {
+      background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1);
+      border-radius:12px; padding:10px 16px; color:#fff;
+      font-family:'Tajawal',sans-serif; font-size:14px; cursor:pointer;
+    }
+    .filter-select option { background:#0a1628; color:#fff; }
+
+    /* Table */
+    .table-wrap {
+      padding:0 30px 30px; overflow-x:auto;
+    }
+    table {
+      width:100%; border-collapse:separate; border-spacing:0;
+      background:rgba(255,255,255,0.02); border-radius:16px;
+      border:1px solid rgba(255,255,255,0.06); overflow:hidden;
+    }
+    thead th {
+      background:rgba(0,199,183,0.08); color:#00C7B7; padding:14px 18px;
+      font-weight:700; font-size:13px; text-align:right;
+      border-bottom:1px solid rgba(0,199,183,0.15);
+      white-space:nowrap; position:sticky; top:0; z-index:2;
+    }
+    tbody tr { transition:background 0.2s; }
+    tbody tr:hover { background:rgba(0,199,183,0.04); }
+    tbody td {
+      padding:14px 18px; font-size:14px; color:#c0cdd8;
+      border-bottom:1px solid rgba(255,255,255,0.04);
+    }
+    .prize-badge {
+      display:inline-block; padding:4px 12px; border-radius:20px;
+      font-size:12px; font-weight:700;
+    }
+    .prize-win { background:rgba(0,199,183,0.15); color:#00E5D0; }
+    .prize-retry { background:rgba(255,170,0,0.12); color:#ffaa00; }
+    .row-num { color:#4a5a6a; font-size:12px; }
+
+    /* Empty State */
+    .empty-state {
+      text-align:center; padding:80px 20px; color:#4a5a6a;
+    }
+    .empty-state .icon { font-size:60px; margin-bottom:16px; opacity:0.5; }
+    .empty-state h3 { font-size:18px; color:#7a8fa6; margin-bottom:8px; }
+    .empty-state p { font-size:14px; }
+
+    /* Loading */
+    .loading { text-align:center; padding:60px; }
+    .spinner {
+      width:40px; height:40px; border:3px solid rgba(0,199,183,0.2);
+      border-top-color:#00C7B7; border-radius:50%;
+      animation:spin 0.8s linear infinite; margin:0 auto 16px;
+    }
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    /* Status dot */
+    .status-dot {
+      width:10px; height:10px; border-radius:50%; display:inline-block;
+      margin-left:8px;
+    }
+    .status-connected { background:#00C7B7; box-shadow:0 0 8px rgba(0,199,183,0.5); }
+    .status-disconnected { background:#ff4444; box-shadow:0 0 8px rgba(255,68,68,0.5); }
+
+    /* Export */
+    .export-menu {
+      position:relative; display:inline-block;
+    }
+    .export-dropdown {
+      display:none; position:absolute; top:100%; left:0; margin-top:8px;
+      background:#0d1f3c; border:1px solid rgba(255,255,255,0.1);
+      border-radius:12px; padding:8px; min-width:160px; z-index:10;
+    }
+    .export-dropdown.show { display:block; }
+    .export-dropdown button {
+      width:100%; text-align:right; padding:10px 14px; border:none;
+      background:transparent; color:#c0cdd8; font-family:'Tajawal',sans-serif;
+      font-size:14px; cursor:pointer; border-radius:8px; transition:background 0.2s;
+    }
+    .export-dropdown button:hover { background:rgba(0,199,183,0.1); color:#fff; }
+
+    /* Responsive */
+    @media (max-width:768px) {
+      .header { padding:16px; }
+      .stats-row { padding:16px; gap:12px; }
+      .controls { padding:0 16px 12px; }
+      .table-wrap { padding:0 16px 20px; }
+      .setup-banner { margin:16px; }
+      thead th, tbody td { padding:10px 12px; font-size:13px; }
+    }
+
+    /* Toast */
+    .toast {
+      position:fixed; bottom:30px; left:50%; transform:translateX(-50%);
+      background:#00C7B7; color:#0a1628; padding:12px 24px; border-radius:12px;
+      font-weight:700; font-size:14px; z-index:100;
+      animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+    }
+    @keyframes toastIn { from { opacity:0; transform:translateX(-50%) translateY(20px); } }
+    @keyframes toastOut { to { opacity:0; transform:translateX(-50%) translateY(20px); } }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-right">
+      <div class="logo-area">
+        <div class="logo-icon">P</div>
+        <div class="logo-text">
+          <h1>لوحة تحكم العجلة</h1>
+          <p>PRISMA SPIN DASHBOARD</p>
+        </div>
+      </div>
+      <span class="status-dot" id="statusDot"></span>
+    </div>
+    <div class="header-left">
+      <span id="lastUpdate" style="font-size:12px;color:#5a6a7a;"></span>
+      <button class="btn btn-primary" onclick="loadData()">🔄 تحديث</button>
+    </div>
+  </div>
+
+  <!-- Setup Banner -->
+  <div class="setup-banner" id="setupBanner">
+    <div class="icon">🔗</div>
+    <div class="text">
+      <h3>ربط الداشبورد بـ Google Sheet</h3>
+      <p>الصق رابط Google Apps Script (نفس الرابط المستخدم في صفحة العجلة) عشان تشوف البيانات هنا مباشرة.</p>
+      <input type="text" id="sheetUrlInput" placeholder="https://script.google.com/macros/s/AKfycbx.../exec" />
+      <div class="btn-row">
+        <button class="btn-save" onclick="saveSheetUrl()">💾 حفظ وربط</button>
+        <button class="btn-dismiss" onclick="dismissSetup()">لاحقاً</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="num" id="totalPlayers">0</div>
+      <div class="label">إجمالي المشاركين</div>
+    </div>
+    <div class="stat-card">
+      <div class="num" id="totalWinners">0</div>
+      <div class="label">الفائزين بجوائز</div>
+    </div>
+    <div class="stat-card">
+      <div class="num" id="totalRetry">0</div>
+      <div class="label">حظ أوفر</div>
+    </div>
+    <div class="stat-card">
+      <div class="num" id="todayCount">0</div>
+      <div class="label">مشاركين اليوم</div>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <input class="search-box" type="text" id="searchBox" placeholder="🔍 ابحث بالاسم أو رقم الجوال..." oninput="filterTable()" />
+    <select class="filter-select" id="prizeFilter" onchange="filterTable()">
+      <option value="">كل الجوائز</option>
+    </select>
+    <div class="export-menu">
+      <button class="btn btn-secondary" onclick="toggleExport()">📥 تصدير</button>
+      <div class="export-dropdown" id="exportDropdown">
+        <button onclick="exportCSV()">📊 تصدير CSV</button>
+        <button onclick="exportClipboard()">📋 نسخ للحافظة</button>
+      </div>
+    </div>
+    <button class="btn btn-danger" id="clearBtn" style="display:none;" onclick="clearLocalData()">🗑️ مسح البيانات المحلية</button>
+  </div>
+
+  <!-- Table -->
+  <div class="table-wrap">
+    <div class="loading" id="loadingState" style="display:none;">
+      <div class="spinner"></div>
+      <p style="color:#5a6a7a;">جاري تحميل البيانات...</p>
+    </div>
+    <div class="empty-state" id="emptyState">
+      <div class="icon">📊</div>
+      <h3>لا توجد بيانات بعد</h3>
+      <p>اربط الداشبورد بـ Google Sheet أو انتظر أول مشارك</p>
+    </div>
+    <table id="dataTable" style="display:none;">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>التاريخ والوقت</th>
+          <th>الاسم</th>
+          <th>رقم الجوال</th>
+          <th>الجائزة</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <div id="toastContainer"></div>
+
+  <script>
+    // ============ STATE ============
+    let allData = [];
+    let sheetUrl = localStorage.getItem('prisma_dash_url') || '';
+
+    // ============ INIT ============
+    (function init() {
+      if (sheetUrl) {
+        document.getElementById('setupBanner').classList.add('hidden');
+        document.getElementById('sheetUrlInput').value = sheetUrl;
+        loadData();
+      }
+      // Auto-refresh every 30s
+      setInterval(() => { if (sheetUrl) loadData(true); }, 30000);
+    })();
+
+    // ============ SETUP ============
+    function saveSheetUrl() {
+      const url = document.getElementById('sheetUrlInput').value.trim();
+      if (!url || !url.includes('script.google.com')) {
+        showToast('❌ الرجاء إدخال رابط صحيح');
+        return;
+      }
+      sheetUrl = url;
+      localStorage.setItem('prisma_dash_url', url);
+      document.getElementById('setupBanner').classList.add('hidden');
+      showToast('✅ تم الربط بنجاح');
+      loadData();
+    }
+
+    function dismissSetup() {
+      document.getElementById('setupBanner').classList.add('hidden');
+    }
+
+    // ============ LOAD DATA ============
+    async function loadData(silent = false) {
+      if (!sheetUrl) return;
+
+      if (!silent) {
+        document.getElementById('loadingState').style.display = 'block';
+        document.getElementById('dataTable').style.display = 'none';
+        document.getElementById('emptyState').style.display = 'none';
+      }
+
+      try {
+        const res = await fetch(sheetUrl + '?action=list', { mode: 'cors' });
+        const json = await res.json();
+
+        if (json.status === 'success' && json.data) {
+          allData = json.data;
+          setConnected(true);
+          renderData();
+          updateStats();
+          populateFilters();
+          document.getElementById('lastUpdate').textContent =
+            'آخر تحديث: ' + new Date().toLocaleTimeString('ar-SA');
+          if (!silent) showToast('✅ تم تحميل ' + allData.length + ' سجل');
+        } else {
+          throw new Error(json.message || 'Unknown error');
+        }
+      } catch(err) {
+        console.error('Load error:', err);
+        setConnected(false);
+        if (!silent) {
+          showToast('❌ خطأ في التحميل — تأكد من الرابط والإعدادات');
+          document.getElementById('loadingState').style.display = 'none';
+          document.getElementById('emptyState').style.display = 'block';
+        }
+      }
+    }
+
+    function setConnected(ok) {
+      const dot = document.getElementById('statusDot');
+      dot.className = 'status-dot ' + (ok ? 'status-connected' : 'status-disconnected');
+    }
+
+    // ============ RENDER ============
+    function renderData() {
+      document.getElementById('loadingState').style.display = 'none';
+
+      if (!allData.length) {
+        document.getElementById('emptyState').style.display = 'block';
+        document.getElementById('dataTable').style.display = 'none';
+        return;
+      }
+
+      document.getElementById('emptyState').style.display = 'none';
+      document.getElementById('dataTable').style.display = 'table';
+      document.getElementById('clearBtn').style.display = 'flex';
+
+      filterTable();
+    }
+
+    function filterTable() {
+      const search = document.getElementById('searchBox').value.trim().toLowerCase();
+      const prizeF = document.getElementById('prizeFilter').value;
+
+      let filtered = allData.filter(row => {
+        const matchSearch = !search ||
+          (row.name || '').toLowerCase().includes(search) ||
+          (row.phone || '').includes(search);
+        const matchPrize = !prizeF || row.prize === prizeF;
+        return matchSearch && matchPrize;
+      });
+
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = filtered.map((row, i) => {
+        const isRetry = (row.prize || '').includes('حظ أوفر');
+        const badgeClass = isRetry ? 'prize-retry' : 'prize-win';
+        return `<tr>
+          <td class=\"row-num\">${i + 1}</td>
+          <td>${escHtml(row.timestamp || '')}</td>
+          <td><strong style=\"color:#fff;\">${escHtml(row.name || '')}</strong></td>
+          <td style=\"direction:ltr;text-align:right;font-family:monospace;\">${escHtml(row.phone || '')}</td>
+          <td><span class=\"prize-badge ${badgeClass}\">${escHtml(row.prize || '')}</span></td>
+        </tr>`;
+      }).join('');
+    }
+
+    function updateStats() {
+      const total = allData.length;
+      const retries = allData.filter(r => (r.prize||'').includes('حظ أوفر')).length;
+      const winners = total - retries;
+      const today = new Date().toLocaleDateString('ar-SA');
+      const todayCount = allData.filter(r => (r.timestamp||'').includes(today)).length;
+
+      animateNum('totalPlayers', total);
+      animateNum('totalWinners', winners);
+      animateNum('totalRetry', retries);
+      animateNum('todayCount', todayCount);
+    }
+
+    function animateNum(id, target) {
+      const el = document.getElementById(id);
+      const current = parseInt(el.textContent) || 0;
+      if (current === target) return;
+      const step = Math.ceil(Math.abs(target - current) / 15);
+      let val = current;
+      const intv = setInterval(() => {
+        val += (target > current) ? step : -step;
+        if ((target > current && val >= target) || (target < current && val <= target)) {
+          val = target; clearInterval(intv);
+        }
+        el.textContent = val;
+      }, 30);
+    }
+
+    function populateFilters() {
+      const prizes = [...new Set(allData.map(r => r.prize).filter(Boolean))];
+      const sel = document.getElementById('prizeFilter');
+      const current = sel.value;
+      sel.innerHTML = '<option value=\"\">كل الجوائز</option>' +
+        prizes.map(p => `<option value=\"${escHtml(p)}\" ${p===current?'selected':''}>${escHtml(p)}</option>`).join('');
+    }
+
+    // ============ EXPORT ============
+    function toggleExport() {
+      document.getElementById('exportDropdown').classList.toggle('show');
+    }
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.export-menu'))
+        document.getElementById('exportDropdown').classList.remove('show');
+    });
+
+    function exportCSV() {
+      if (!allData.length) return;
+      const BOM = '\uFEFF';
+      const header = 'التاريخ والوقت,الاسم,رقم الجوال,الجائزة\n';
+      const rows = allData.map(r =>
+        `\"${r.timestamp||''}\",\"${r.name||''}\",\"${r.phone||''}\",\"${r.prize||''}\"`
+      ).join('\n');
+      const blob = new Blob([BOM + header + rows], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'prisma-wheel-data.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('✅ تم التصدير');
+    }
+
+    function exportClipboard() {
+      if (!allData.length) return;
+      const text = allData.map((r,i) =>
+        `${i+1}. ${r.name} | ${r.phone} | ${r.prize} | ${r.timestamp}`
+      ).join('\n');
+      navigator.clipboard.writeText(text).then(() => showToast('✅ تم النسخ'));
+    }
+
+    function clearLocalData() {
+      if (!confirm('متأكد تبي تمسح البيانات المحلية؟ البيانات في Google Sheet ما تتأثر.')) return;
+      allData = [];
+      renderData();
+      updateStats();
+      showToast('تم المسح');
+    }
+
+    // ============ HELPERS ============
+    function escHtml(s) {
+      const d = document.createElement('div');
+      d.textContent = s;
+      return d.innerHTML;
+    }
+
+    function showToast(msg) {
+      const c = document.getElementById('toastContainer');
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.textContent = msg;
+      c.appendChild(t);
+      setTimeout(() => t.remove(), 3000);
+    }
+  </script>
+</body>
+</html>
